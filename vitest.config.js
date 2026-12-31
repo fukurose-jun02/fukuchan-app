@@ -10,7 +10,7 @@ export default defineConfig({
         bindings: {
           GEMINI_API_KEY: 'test-gemini-key',
           GITHUB_TOKEN: 'test-github-token',
-          WORKER_PIN: '9999',
+          WORKER_PIN: 'test-passphrase-for-ci',
           AUTH_TOKEN_SECRET: 'test-auth-token-secret-not-for-production-use',
         },
       },

@@ -375,7 +375,7 @@
       text-align: center;
     }
 
-    /* ===== PIN画面 ===== */
+    /* ===== 合言葉の画面 ===== */
     #pin-screen {
       position: fixed;
       inset: 0;
@@ -431,55 +431,57 @@
       margin-bottom: 24px;
     }
 
-    .pin-dots {
+    .pin-field {
       display: flex;
-      justify-content: center;
-      gap: 14px;
-      margin-bottom: 24px;
+      gap: 8px;
+      margin-bottom: 12px;
     }
 
-    .pin-dot {
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      border: 2px solid var(--pink);
-      background: transparent;
-      transition: all 0.15s;
+    #pin-input {
+      flex: 1;
+      min-width: 0;
+      height: 50px;
+      padding: 0 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--pink);
+      background: var(--cream);
+      color: var(--brown-dark);
+      font-family: inherit;
+      font-size: 16px; /* 16px未満だとiPhoneで入力時に画面が拡大される */
     }
 
-    .pin-dot.filled {
-      background: var(--pink);
-      border-color: var(--brown-light);
-      transform: scale(1.15);
-    }
-
-    .pin-keypad {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .pin-key {
-      height: 58px;
+    .pin-toggle {
+      width: 58px;
       border-radius: 14px;
       border: 1.5px solid var(--cream-dark);
       background: var(--cream);
-      font-size: 22px;
-      font-weight: 600;
-      color: var(--brown-dark);
-      cursor: pointer;
-      transition: all 0.12s;
+      color: var(--brown);
       font-family: inherit;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      font-size: 13px;
+      cursor: pointer;
     }
 
-    .pin-key:hover { background: var(--pink-pale); border-color: var(--pink); }
-    .pin-key:active { transform: scale(0.93); background: var(--pink-light); }
-    .pin-key.empty { background: transparent; border-color: transparent; cursor: default; pointer-events: none; }
-    .pin-key.delete { font-size: 18px; color: var(--text-light); }
+    .pin-submit {
+      width: 100%;
+      height: 50px;
+      margin-bottom: 16px;
+      border: none;
+      border-radius: 14px;
+      background: var(--brown);
+      color: var(--white);
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pin-submit:disabled, #pin-input:disabled { opacity: 0.5; cursor: default; }
+
+    .pin-version {
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--text-light);
+    }
 
     .pin-msg {
       font-size: 13px;
@@ -516,33 +518,23 @@
   </style>
 </head>
 <body>
-<!-- ===== PIN認証画面 ===== -->
+<!-- ===== 合言葉の画面 ===== -->
 <div id="pin-screen">
   <div class="pin-card" id="pin-card">
     <div class="pin-owl"><img src="images/fuku-icon.png" alt="ふく"></div>
     <div class="pin-title">ふくちゃんトーク</div>
-    <div class="pin-subtitle">PINを入力してね</div>
-    <div class="pin-dots">
-      <div class="pin-dot" id="d0"></div>
-      <div class="pin-dot" id="d1"></div>
-      <div class="pin-dot" id="d2"></div>
-      <div class="pin-dot" id="d3"></div>
-    </div>
-    <div class="pin-keypad">
-      <button class="pin-key" onclick="pinKey('1')">1</button>
-      <button class="pin-key" onclick="pinKey('2')">2</button>
-      <button class="pin-key" onclick="pinKey('3')">3</button>
-      <button class="pin-key" onclick="pinKey('4')">4</button>
-      <button class="pin-key" onclick="pinKey('5')">5</button>
-      <button class="pin-key" onclick="pinKey('6')">6</button>
-      <button class="pin-key" onclick="pinKey('7')">7</button>
-      <button class="pin-key" onclick="pinKey('8')">8</button>
-      <button class="pin-key" onclick="pinKey('9')">9</button>
-      <button class="pin-key empty"></button>
-      <button class="pin-key" onclick="pinKey('0')">0</button>
-      <button class="pin-key delete" onclick="pinDelete()">⌫</button>
-    </div>
-    <div class="pin-msg" id="pin-msg"></div>
+    <div class="pin-subtitle">合言葉を入力してね</div>
+    <form id="pin-form">
+      <!-- スマホのパスワード保存に、アプリ名つきで残すための欄（画面には出さない） -->
+      <input type="text" name="username" value="ふくちゃんトーク" autocomplete="username" hidden>
+      <div class="pin-field">
+        <input type="password" id="pin-input" name="password" aria-label="合言葉" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="64" required>
+        <button type="button" class="pin-toggle" id="pin-toggle" aria-pressed="false">表示</button>
+      </div>
+      <button type="submit" class="pin-submit" id="pin-submit">はいる</button>
+    </form>
+    <div class="pin-msg" id="pin-msg" role="status"></div>
+    <div class="pin-version">v1.1.0</div>
   </div>
 </div>
 
@@ -591,33 +583,34 @@
 
 <script src="markdown.js"></script>
 <script>
-  /* ===== PIN認証 ===== */
-  // 正解PINはフロントエンドに置かない。/authへ送って照合結果を受け取る（design.md 5章）
+  /* ===== 合言葉の認証 ===== */
+  // 正解の合言葉はフロントエンドに置かない。/authへ送って照合結果を受け取る（design.md 5章）
   const MAX_FAILS   = 3;
   const LOCK_SEC    = 30;
 
-  let pinInput   = '';
+  const pinForm   = document.getElementById('pin-form');
+  const pinInput  = document.getElementById('pin-input');
+  const pinToggle = document.getElementById('pin-toggle');
+  const pinSubmit = document.getElementById('pin-submit');
+
   let failCount  = 0;
   let lockTimer  = null;
 
-  function pinKey(digit) {
-    if (lockTimer || pinInput.length >= 4) return;
-    pinInput += digit;
-    updateDots();
-    if (pinInput.length === 4) setTimeout(checkPin, 120);
-  }
+  pinForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!lockTimer && !pinSubmit.disabled) checkPin();
+  });
 
-  function pinDelete() {
-    if (lockTimer) return;
-    pinInput = pinInput.slice(0, -1);
-    updateDots();
-    setMsg('', '');
-  }
+  pinToggle.addEventListener('click', () => {
+    const show = pinInput.type === 'password';
+    pinInput.type = show ? 'text' : 'password';
+    pinToggle.textContent = show ? 'かくす' : '表示';
+    pinToggle.setAttribute('aria-pressed', String(show));
+  });
 
-  function updateDots() {
-    for (let i = 0; i < 4; i++) {
-      document.getElementById('d' + i).classList.toggle('filled', i < pinInput.length);
-    }
+  function setPinDisabled(flag) {
+    pinInput.disabled = flag;
+    pinSubmit.disabled = flag;
   }
 
   function setMsg(text, type) {
@@ -627,31 +620,43 @@
   }
 
   async function checkPin() {
-    const attemptedPin = pinInput;
-    let ok = false;
+    const attempted = pinInput.value.trim();
+    if (!attempted) return;
+    let res;
+    setPinDisabled(true);
     try {
-      const res = await fetch('/auth', {
+      res = await fetch('/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pin: attemptedPin })
+        body: JSON.stringify({ pin: attempted })
       });
-      ok = res.ok;
     } catch (e) {
       setMsg('ふく、つながらないみたい…もう一度試してね🦉', 'error');
-      pinInput = '';
-      updateDots();
       return;
+    } finally {
+      setPinDisabled(false);
     }
 
-    if (ok) {
+    if (res.ok) {
+      pinInput.value = '';
+      setMsg('', '');
+      failCount = 0;
       document.getElementById('pin-screen').classList.add('hidden');
       if (window.innerWidth >= 481) msgInput.focus();
       return;
     }
 
+    if (res.status === 429) {
+      setMsg('何度も試したから、1分くらい待ってね🦉', 'error');
+      return;
+    }
+    if (res.status >= 500) {
+      setMsg('ふく、いま調子がわるいみたい…あとで試してね🦉', 'error');
+      return;
+    }
+
     failCount++;
-    pinInput = '';
-    updateDots();
+    pinInput.value = '';
 
     const card = document.getElementById('pin-card');
     card.classList.remove('shake');
@@ -668,7 +673,7 @@
   function startLock() {
     let remaining = LOCK_SEC;
     setMsg(`${remaining}秒ロック中だよ…ちょっとねむいだけ…🦉`, 'lock');
-    document.querySelectorAll('.pin-key').forEach(k => k.disabled = true);
+    setPinDisabled(true);
 
     lockTimer = setInterval(() => {
       remaining--;
@@ -676,7 +681,7 @@
         clearInterval(lockTimer);
         lockTimer = null;
         failCount = 0;
-        document.querySelectorAll('.pin-key').forEach(k => k.disabled = false);
+        setPinDisabled(false);
         setMsg('もう一度入力してね🦉', '');
       } else {
         setMsg(`${remaining}秒ロック中だよ…ちょっとねむいだけ…🦉`, 'lock');
@@ -822,9 +827,9 @@
       typing.remove();
 
       if (res.status === 401) {
-        // 認証Cookieが無効・期限切れ：PIN入力画面に戻す（design.md 5章）
+        // 認証Cookieが無効・期限切れ：合言葉の画面に戻す（design.md 5章）
         document.getElementById('pin-screen').classList.remove('hidden');
-        setMsg('もう一度PINを入力してね🦉', '');
+        setMsg('もう一度合言葉を入力してね🦉', '');
         throw new Error('セッションの期限が切れたよ');
       }
 

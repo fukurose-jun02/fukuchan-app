@@ -29,7 +29,7 @@ Cloudflareアカウント作成・ログイン認証（OAuth）・実際のAPI�
 - [x] （AI）`fukuchan-app/`直下に`public/`・`src/`フォルダ、`wrangler.toml`の雛形を作成する
 - [x] （AI）`package.json`に`wrangler`をバージョン固定で追加し、`.nvmrc`でNode.jsバージョンを固定する
 - [x] （AI）`.gitignore`に`.dev.vars`を追加する
-- [x] （ユーザー）`.dev.vars`に`GEMINI_API_KEY`・`GITHUB_TOKEN`・`WORKER_PIN`・`AUTH_TOKEN_SECRET`のローカル用の値を記入した（`WORKER_PIN`は`1122`を維持。当初の`GEMINI_API_KEY`・`GITHUB_TOKEN`は無効だったため、新規発行の値に差し替え済み）
+- [x] （ユーザー）`.dev.vars`に`GEMINI_API_KEY`・`GITHUB_TOKEN`・`WORKER_PIN`・`AUTH_TOKEN_SECRET`のローカル用の値を記入した（`WORKER_PIN`は`旧PIN`を維持。当初の`GEMINI_API_KEY`・`GITHUB_TOKEN`は無効だったため、新規発行の値に差し替え済み）
 - [x] （ユーザー）Gemini APIキーが有効な「Auth key」であることを確認した（当初の値は無効だったため新規発行）
 
 ## フェーズ2：実装
@@ -102,7 +102,7 @@ Cloudflareアカウント作成・ログイン認証（OAuth）・実際のAPI�
 
 - [x] Cloudflare Workersでフロントエンド（静的ファイル）が表示され、PIN入力→認証Cookie取得の流れが動作する（本番URLで確認済み）
 - [x] フロントエンドのコードに正解PINが含まれていない
-- [x] `WORKER_PIN`の扱い（現行PIN`1122`を維持、残余リスク受容）がユーザーの最終決定として確定している
+- [x] `WORKER_PIN`の扱いがユーザーの最終決定として確定している（2026-12-31に、12文字以上の合言葉へ変更する方針に改めた）
 - [x] `/chat`がCookie認証を要求し、認証なし・無効Cookieでは401を返す（本番URLで確認済み）
 - [x] `/chat`が既存と同等の応答を返す（ナレッジ・日付ターンの扱いを含む、本番URLで応答・ナレッジ反映を確認済み）
 - [ ] 入力上限（実バイト数ベース）・エンドポイント別レート制限・fail-closed・タイムアウト・必須シークレット欠如時の503が機能する（入力上限・fail-closedはローカルで確認済み。レート制限・タイムアウト・503は未確認、契約テストのロジック検証のみ）

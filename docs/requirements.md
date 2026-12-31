@@ -43,7 +43,7 @@
 
 ### フロントエンド（`index.html`、819行、単一ファイル）
 - PIN認証（4桁）。`index.html:563`に`const CORRECT_PIN = '<現行PIN>';`と正解値が直書きされており、ページのソースを見れば誰でもPINが分かってしまう状態。バックエンド側にも認証は無い
-- **注意**：現行PINは既にPublicリポジトリ`fukuchan-app`のGitHub Pages配信コード内で公開されており、コミット履歴に残り続ける（今後コードから削除しても、過去のコミットは誰でも閲覧可能）。AIからはローテーションを推奨したが、**家族で覚えやすい値を優先し、現行PIN（`1122`）をそのまま維持する方針とすることをユーザーが最終決定した**。これにより「知っている人にはPINによる保護が実質機能しない」という残余リスクを受容する（`design.md` 5章）
+- **注意**：以前のPINはコミット履歴に残っているため使わない。2026-12-31に、12文字以上の合言葉へ変更する方針に改めた（`design.md` 5章）
 - チャットUI（`index.html:639`に`API_URL`をハードコードして`fetch`で`/chat`を呼び出し）
 - GitHub Actionsワークフロー（`.github/workflows/pages.yml`）でmainブランチへのpush時に自動デプロイ
 
@@ -57,7 +57,7 @@
 ### セキュリティ要件（改訂）
 - 正解PINをフロントエンドのコードから完全に排除する。フロントエンドはユーザーの入力値を送るだけで、正誤判定・認証は`/auth`エンドポイント（Worker側）で行う（設計は`design.md` 5章）
 - `/chat`は`/auth`が発行したトークン（`HttpOnly; Secure; SameSite=Strict`のCookie、有効期限7日）による認証を必須とし、認証なし・無効トークンでは応答しない（`design.md` 5章）
-- PINは4桁数字のまま維持する。ブルートフォース対策はWorkers Rate Limiting bindingによる実用上の抑止に留まり、厳密な総当たり防止ではないことを残余リスクとして受容する（`design.md` 5章・6-2）
+- 4桁の数字は使わず、12文字以上の合言葉にする（2026-12-31変更）。`/auth`にはWorkers Rate Limiting bindingによる回数制限も設ける（`design.md` 5章・6-2）
 - 秘密情報（`GEMINI_API_KEY`・`GITHUB_TOKEN`・PIN検証用シークレット・トークン署名鍵）はコードに直書きせず、Cloudflareのsecrets機能で管理する。ローカル開発では`.dev.vars`（gitignore対象）を使う
 - ログにPIN・認証トークン・会話内容・ナレッジ本文・APIキー等の秘密情報を出力しない
 
@@ -78,13 +78,13 @@
 - フロント・バックエンドは分離せず、Workers単体（Static Assets）に統合する（`design.md` ADR）
 - 旧Cloud Run・GitHub Pagesは切り替え後2週間並行保持してから停止・削除する（`design.md` 8章）
 - Workers内でのGemini API呼び出しはREST API直接呼び出し（SDK不使用）とする
-- 4桁PINの総当たり対策はDurable Objectを導入せず、Workers Rate Limiting binding（60秒窓）による抑止に留める。厳密な防止ではないことは残余リスクとして受容する
+- 総当たり対策は、12文字以上の合言葉とWorkers Rate Limiting binding（60秒窓）で行い、Durable Objectは導入しない（2026-12-31変更）
 
 ## 8. 完了の定義
 
 - Cloudflare Workersでフロントエンド（静的ファイル）・`/chat`・`/health`が既存と同等に稼働する
 - `/chat`にサーバー側認証（PIN照合）が実装され、認証なしでは応答しない
-- PINの扱い（現行値`1122`を維持する、ユーザーの最終決定）が`WORKER_PIN`シークレットに反映されている
+- 12文字以上の合言葉が`WORKER_PIN`シークレットに設定されている（2026-12-31変更）
 - 入力上限・レート制限・fail-closed・タイムアウトが実装されている（`design.md` 6章）
 - 秘密情報がすべてCloudflare secretsに移行され、コード・リポジトリに含まれていない
 - API契約（`design.md` 4章）に対する自動テストが用意され、CI/CDでデプロイ前に実行される
