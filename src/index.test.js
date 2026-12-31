@@ -9,7 +9,7 @@ import {
   loadAllKnowledge,
 } from './index.js';
 
-const TEST_PIN = '9999'; // vitest.config.js の miniflare.bindings.WORKER_PIN と一致させる
+const TEST_PIN = 'test-passphrase-for-ci'; // vitest.config.js の miniflare.bindings.WORKER_PIN と一致させる
 const TEST_SECRET = 'test-auth-token-secret-not-for-production-use';
 
 /* ===== 純粋関数の単体テスト（外部fetch不要） ===== */
